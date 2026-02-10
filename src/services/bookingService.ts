@@ -5,13 +5,13 @@ import type { Room, Booking, CreateBookingDto, UpdateStatusDto } from '../types'
 export const roomService = {
   // Get all rooms
   getAllRooms: async () => {
-    const response = await api.get<Room[]>('/rooms');
+    const response = await api.get<Room[]>('/Rooms');
     return response.data;
   },
 
   // Get room by ID
   getRoomById: async (id: number) => {
-    const response = await api.get<Room>(`/rooms/${id}`);
+    const response = await api.get<Room>(`/Rooms/${id}`);
     return response.data;
   },
 };

@@ -1,11 +1,38 @@
 import './App.css'
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
 import BookingList from './pages/BookingList'
+import BookingForm from './pages/BookingForm'
 
 function App() {
   return (
-    <div className="app">
-      <BookingList />
-    </div>
+    <Router>
+      <div className="app">
+        <nav className="navbar">
+          <div className="nav-container">
+            <h2 className="nav-logo">RoomHub</h2>
+            <ul className="nav-menu">
+              <li className="nav-item">
+                <Link to="/" className="nav-link">
+                  Daftar Peminjaman
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link to="/booking/new" className="nav-link">
+                  Form Peminjaman
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<BookingList />} />
+            <Route path="/booking/new" element={<BookingForm />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
   )
 }
 
