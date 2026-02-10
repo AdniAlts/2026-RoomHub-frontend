@@ -9,6 +9,8 @@ const BookingList = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
 
   useEffect(() => {
     fetchBookings();
@@ -49,6 +51,21 @@ const BookingList = () => {
     return <span className={`status-badge ${statusClass}`}>{status}</span>;
   };
 
+  const filteredBookings = bookings.filter((booking) => {
+    const matchesSearch = 
+      booking.borrowerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      booking.id.toString().includes(searchTerm);
+    
+    const matchesStatus = statusFilter === 'All' || booking.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('All');
+  };
+
   if (loading) {
     return (
       <div className="booking-list-container">
@@ -79,9 +96,62 @@ const BookingList = () => {
         </button>
       </div>
 
+      <div className="filter-section">
+        <div className="search-box">
+          <input
+            type="text"
+            placeholder="Cari ID atau nama peminjam..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="search-input"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm('')}
+              className="clear-search"
+              title="Hapus pencarian"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        <div className="filter-box">
+          <label htmlFor="statusFilter">Status:</label>
+          <select
+            id="statusFilter"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="status-filter"
+          >
+            <option value="All">Semua</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        {(searchTerm || statusFilter !== 'All') && (
+          <button onClick={handleClearFilters} className="clear-filters">
+            Reset Filter
+          </button>
+        )}
+
+        <div className="filter-info">
+          Menampilkan {filteredBookings.length} dari {bookings.length} peminjaman
+        </div>
+      </div>
+
       {bookings.length === 0 ? (
         <div className="empty-state">
           <p>Belum ada data peminjaman</p>
+        </div>
+      ) : filteredBookings.length === 0 ? (
+        <div className="empty-state">
+          <p>Tidak ada data yang sesuai dengan filter</p>
+          <button onClick={handleClearFilters} className="btn-reset">
+            Reset Filter
+          </button>
         </div>
       ) : (
         <div className="table-container">
@@ -101,7 +171,7 @@ const BookingList = () => {
               </tr>
             </thead>
             <tbody>
-              {bookings.map((booking) => (
+              {filteredBookings.map((booking) => (
                 <tr key={booking.id}>
                   <td>{booking.id}</td>
                   <td>{booking.borrowerName}</td>
@@ -129,7 +199,12 @@ const BookingList = () => {
       )}
 
       <div className="footer">
-        <p>Total: {bookings.length} peminjaman</p>
+        <p>
+          Total: {bookings.length} peminjaman
+          {(searchTerm || statusFilter !== 'All') && 
+            ` • Ditampilkan: ${filteredBookings.length}`
+          }
+        </p>
       </div>
     </div>
   );
