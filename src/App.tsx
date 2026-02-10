@@ -2,6 +2,7 @@ import './App.css'
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
 import BookingList from './pages/BookingList'
 import BookingForm from './pages/BookingForm'
+import BookingDetail from './pages/BookingDetail'
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Routes>
             <Route path="/" element={<BookingList />} />
             <Route path="/booking/new" element={<BookingForm />} />
+            <Route path="/booking/:id" element={<BookingDetail />} />
           </Routes>
         </main>
       </div>

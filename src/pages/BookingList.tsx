@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { bookingService } from '../services/bookingService';
 import type { Booking } from '../types';
 import '../styles/BookingList.css';
 
 const BookingList = () => {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +97,7 @@ const BookingList = () => {
                 <th>Waktu Mulai</th>
                 <th>Waktu Selesai</th>
                 <th>Status</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -109,6 +112,15 @@ const BookingList = () => {
                   <td>{formatDateTime(booking.startTime)}</td>
                   <td>{formatDateTime(booking.endTime)}</td>
                   <td>{getStatusBadge(booking.status)}</td>
+                  <td>
+                    <button
+                      onClick={() => navigate(`/booking/${booking.id}`)}
+                      className="btn-detail"
+                      title="Lihat Detail"
+                    >
+                      Detail
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
