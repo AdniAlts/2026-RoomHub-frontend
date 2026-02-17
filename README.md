@@ -59,7 +59,7 @@ npm run dev
 Aplikasi akan berjalan di `http://localhost:5173`
 
 ### Available Scripts
-
+ 
 ```bash
 npm run dev      # Menjalankan development server
 npm run build    # Build untuk production
