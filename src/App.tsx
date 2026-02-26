@@ -4,6 +4,8 @@ import BookingList from './pages/BookingList'
 import BookingForm from './pages/BookingForm'
 import BookingDetail from './pages/BookingDetail'
 import RoomList from './pages/RoomList'
+import RoomForm from './pages/RoomForm'
+import RoomDetail from './pages/RoomDetail'
 
 function App() {
   return (
@@ -36,6 +38,8 @@ function App() {
           <Routes>
             <Route path="/" element={<BookingList />} />
             <Route path="/rooms" element={<RoomList />} />
+            <Route path="/rooms/new" element={<RoomForm />} />
+            <Route path="/rooms/:id" element={<RoomDetail />} />
             <Route path="/booking/new" element={<BookingForm />} />
             <Route path="/booking/:id" element={<BookingDetail />} />
           </Routes>

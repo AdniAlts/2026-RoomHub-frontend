@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { roomService } from '../services/bookingService';
 import type { Room } from '../types';
 import '../styles/RoomList.css';
 
 const RoomList = () => {
+  const navigate = useNavigate();
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +36,7 @@ const RoomList = () => {
   );
 
   if (loading) {
+    // ... unchanged lines ...
     return (
       <div className="room-list-container">
         <div className="loading">
@@ -45,6 +48,7 @@ const RoomList = () => {
   }
 
   if (error) {
+    // ... unchanged lines ...
     return (
       <div className="room-list-container">
         <div className="error-message">
@@ -64,9 +68,14 @@ const RoomList = () => {
           <h1>Daftar Ruangan</h1>
           <span className="total-badge">{rooms.length} ruangan</span>
         </div>
-        <button onClick={fetchRooms} className="refresh-button">
-          ↻ Refresh
-        </button>
+        <div className="header-actions">
+          <button onClick={() => navigate('/rooms/new')} className="add-button">
+            + Tambah Ruangan
+          </button>
+          <button onClick={fetchRooms} className="refresh-button">
+            ↻ Refresh
+          </button>
+        </div>
       </div>
 
       <div className="filter-section">
@@ -119,6 +128,7 @@ const RoomList = () => {
                 <th>Nama Ruangan</th>
                 <th>Kapasitas</th>
                 <th>Lokasi</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -140,6 +150,15 @@ const RoomList = () => {
                     ) : (
                       <span className="no-data">—</span>
                     )}
+                  </td>
+                  <td>
+                    <button
+                      onClick={() => navigate(`/rooms/${room.id}`)}
+                      className="btn-detail"
+                      title="Lihat Detail"
+                    >
+                      Detail
+                    </button>
                   </td>
                 </tr>
               ))}

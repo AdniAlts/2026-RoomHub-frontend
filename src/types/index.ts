@@ -31,6 +31,13 @@ export interface CreateBookingDto {
   endTime: string; // ISO date string
 }
 
+export interface CreateRoomDto {
+  roomCode: string;
+  roomName: string;
+  capacity: number;
+  location?: string;
+}
+
 export interface UpdateStatusDto {
   status: 'Approved' | 'Rejected';
   adminNote?: string;

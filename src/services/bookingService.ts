@@ -1,5 +1,5 @@
 import api from './api';
-import type { Room, Booking, CreateBookingDto, UpdateStatusDto } from '../types';
+import type { Room, Booking, CreateBookingDto, UpdateStatusDto, CreateRoomDto } from '../types';
 
 // Room Services
 export const roomService = {
@@ -12,6 +12,18 @@ export const roomService = {
   // Get room by ID
   getRoomById: async (id: number) => {
     const response = await api.get<Room>(`/Rooms/${id}`);
+    return response.data;
+  },
+
+  // Create new room
+  createRoom: async (data: CreateRoomDto) => {
+    const response = await api.post<Room>('/Rooms', data);
+    return response.data;
+  },
+
+  // Delete room (hard delete)
+  deleteRoom: async (id: number) => {
+    const response = await api.delete(`/Rooms/${id}`);
     return response.data;
   },
 };
