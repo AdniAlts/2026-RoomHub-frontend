@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
 import BookingList from './pages/BookingList'
 import BookingForm from './pages/BookingForm'
 import BookingDetail from './pages/BookingDetail'
+import RoomList from './pages/RoomList'
 
 function App() {
   return (
@@ -18,6 +19,11 @@ function App() {
                 </Link>
               </li>
               <li className="nav-item">
+                <Link to="/rooms" className="nav-link">
+                  Daftar Ruangan
+                </Link>
+              </li>
+              <li className="nav-item">
                 <Link to="/booking/new" className="nav-link">
                   Form Peminjaman
                 </Link>
@@ -29,6 +35,7 @@ function App() {
         <main className="main-content">
           <Routes>
             <Route path="/" element={<BookingList />} />
+            <Route path="/rooms" element={<RoomList />} />
             <Route path="/booking/new" element={<BookingForm />} />
             <Route path="/booking/:id" element={<BookingDetail />} />
           </Routes>
