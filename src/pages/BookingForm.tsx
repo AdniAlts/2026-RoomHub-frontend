@@ -10,10 +10,8 @@ const BookingForm = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const [formData, setFormData] = useState<CreateBookingDto>({
+  const [formData, setFormData] = useState<Omit<CreateBookingDto, 'borrowerName' | 'borrowerId'>>({
     roomId: 0,
-    borrowerName: '',
-    borrowerId: '',
     purpose: '',
     startTime: '',
     endTime: '',
@@ -45,16 +43,6 @@ const BookingForm = () => {
       newErrors.roomId = 'Pilih ruangan';
     }
 
-    if (!formData.borrowerName.trim()) {
-      newErrors.borrowerName = 'Nama peminjam harus diisi';
-    } else if (formData.borrowerName.trim().length < 3) {
-      newErrors.borrowerName = 'Nama peminjam minimal 3 karakter';
-    }
-
-    if (!formData.borrowerId.trim()) {
-      newErrors.borrowerId = 'ID peminjam harus diisi';
-    }
-
     if (!formData.purpose.trim()) {
       newErrors.purpose = 'Tujuan peminjaman harus diisi';
     } else if (formData.purpose.trim().length < 5) {
@@ -84,7 +72,7 @@ const BookingForm = () => {
 
       const diffMs = end.getTime() - start.getTime();
       const diffHours = diffMs / (1000 * 60 * 60);
-      
+
       if (diffHours < 0.5) {
         newErrors.endTime = 'Durasi minimal 30 menit';
       }
@@ -106,7 +94,7 @@ const BookingForm = () => {
       ...prev,
       [name]: name === 'roomId' ? parseInt(value) : value,
     }));
-    
+
     // Clear error for this field when user types
     if (errors[name]) {
       setErrors((prev) => {
@@ -119,7 +107,7 @@ const BookingForm = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -130,19 +118,21 @@ const BookingForm = () => {
       setSuccess(false);
 
       // Convert datetime-local to UTC ISO string for PostgreSQL
+      // BorrowerName and BorrowerId are auto-filled from auth on the backend
       const bookingData: CreateBookingDto = {
-        ...formData,
+        roomId: formData.roomId,
+        borrowerName: '', // Auto-filled by backend from JWT token
+        borrowerId: '',   // Auto-filled by backend from JWT token
+        purpose: formData.purpose,
         startTime: new Date(formData.startTime).toISOString(),
         endTime: new Date(formData.endTime).toISOString(),
       };
 
       await bookingService.createBooking(bookingData);
-      
+
       setSuccess(true);
       setFormData({
         roomId: 0,
-        borrowerName: '',
-        borrowerId: '',
         purpose: '',
         startTime: '',
         endTime: '',
@@ -164,8 +154,6 @@ const BookingForm = () => {
   const handleReset = () => {
     setFormData({
       roomId: 0,
-      borrowerName: '',
-      borrowerId: '',
       purpose: '',
       startTime: '',
       endTime: '',
@@ -222,44 +210,6 @@ const BookingForm = () => {
             ))}
           </select>
           {errors.roomId && <span className="error-text">{errors.roomId}</span>}
-        </div>
-
-        <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="borrowerName">
-              Nama Peminjam <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="borrowerName"
-              name="borrowerName"
-              value={formData.borrowerName}
-              onChange={handleChange}
-              placeholder="Masukkan nama lengkap"
-              className={errors.borrowerName ? 'error' : ''}
-            />
-            {errors.borrowerName && (
-              <span className="error-text">{errors.borrowerName}</span>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="borrowerId">
-              ID Peminjam <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="borrowerId"
-              name="borrowerId"
-              value={formData.borrowerId}
-              onChange={handleChange}
-              placeholder="NIM/NIP/ID"
-              className={errors.borrowerId ? 'error' : ''}
-            />
-            {errors.borrowerId && (
-              <span className="error-text">{errors.borrowerId}</span>
-            )}
-          </div>
         </div>
 
         <div className="form-group">
@@ -331,8 +281,8 @@ const BookingForm = () => {
 
       <div className="form-footer">
         <p className="info-text">
-          <strong>Catatan:</strong> Peminjaman akan diproses oleh admin. Anda akan 
-          menerima notifikasi setelah peminjaman disetujui atau ditolak.
+          <strong>Catatan:</strong> Nama dan ID peminjam akan otomatis diisi dari akun Anda.
+          Peminjaman akan diproses oleh admin.
         </p>
       </div>
     </div>

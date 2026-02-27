@@ -1,5 +1,9 @@
 import './App.css'
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import BookingList from './pages/BookingList'
 import BookingForm from './pages/BookingForm'
 import BookingDetail from './pages/BookingDetail'
@@ -7,10 +11,12 @@ import RoomList from './pages/RoomList'
 import RoomForm from './pages/RoomForm'
 import RoomDetail from './pages/RoomDetail'
 
-function App() {
+function AppContent() {
+  const { isAuthenticated, user, logout } = useAuth();
+
   return (
-    <Router>
-      <div className="app">
+    <div className="app">
+      {isAuthenticated && (
         <nav className="navbar">
           <div className="nav-container">
             <h2 className="nav-logo">RoomHub</h2>
@@ -31,20 +37,62 @@ function App() {
                 </Link>
               </li>
             </ul>
+            <div className="nav-user">
+              <span className="user-info">
+                {user?.fullName}
+                <span className="user-role">{user?.role}</span>
+              </span>
+              <button onClick={logout} className="btn-logout">
+                Logout
+              </button>
+            </div>
           </div>
         </nav>
+      )}
 
-        <main className="main-content">
-          <Routes>
-            <Route path="/" element={<BookingList />} />
-            <Route path="/rooms" element={<RoomList />} />
-            <Route path="/rooms/new" element={<RoomForm />} />
-            <Route path="/rooms/:id" element={<RoomDetail />} />
-            <Route path="/booking/new" element={<BookingForm />} />
-            <Route path="/booking/:id" element={<BookingDetail />} />
-          </Routes>
-        </main>
-      </div>
+      <main className={isAuthenticated ? 'main-content' : ''}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={
+            isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />
+          } />
+          <Route path="/register" element={
+            isAuthenticated ? <Navigate to="/" replace /> : <RegisterPage />
+          } />
+
+          {/* Protected Routes - All Roles */}
+          <Route path="/" element={
+            <ProtectedRoute><BookingList /></ProtectedRoute>
+          } />
+          <Route path="/rooms" element={
+            <ProtectedRoute><RoomList /></ProtectedRoute>
+          } />
+          <Route path="/booking/new" element={
+            <ProtectedRoute><BookingForm /></ProtectedRoute>
+          } />
+          <Route path="/booking/:id" element={
+            <ProtectedRoute><BookingDetail /></ProtectedRoute>
+          } />
+          <Route path="/rooms/:id" element={
+            <ProtectedRoute><RoomDetail /></ProtectedRoute>
+          } />
+
+          {/* Admin-Only Routes */}
+          <Route path="/rooms/new" element={
+            <ProtectedRoute requiredRole="Admin"><RoomForm /></ProtectedRoute>
+          } />
+        </Routes>
+      </main>
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <Router>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </Router>
   )
 }

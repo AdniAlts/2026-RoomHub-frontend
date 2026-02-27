@@ -9,14 +9,13 @@ const api = axios.create({
   timeout: 10000, // 10 seconds
 });
 
-// Request interceptor - can be used for adding auth tokens
+// Request interceptor - inject auth token
 api.interceptors.request.use(
   (config) => {
-    // You can add authentication token here
-    // const token = localStorage.getItem('token');
-    // if (token) {
-    //   config.headers.Authorization = `Bearer ${token}`;
-    // }
+    const token = localStorage.getItem('roomhub_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   },
   (error) => {
@@ -24,7 +23,7 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor - can be used for error handling
+// Response interceptor - handle errors
 api.interceptors.response.use(
   (response) => {
     return response;
@@ -34,12 +33,18 @@ api.interceptors.response.use(
     if (error.response) {
       // Server responded with error status
       console.error('API Error:', error.response.data);
-      
+
       // Handle specific status codes
       switch (error.response.status) {
         case 401:
-          // Unauthorized - redirect to login
-          console.error('Unauthorized access');
+          // Unauthorized - clear token and redirect to login
+          localStorage.removeItem('roomhub_token');
+          if (window.location.pathname !== '/login') {
+            window.location.href = '/login';
+          }
+          break;
+        case 403:
+          console.error('Forbidden: insufficient permissions');
           break;
         case 404:
           console.error('Resource not found');
@@ -55,7 +60,7 @@ api.interceptors.response.use(
       // Something else happened
       console.error('Error:', error.message);
     }
-    
+
     return Promise.reject(error);
   }
 );

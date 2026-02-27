@@ -1,3 +1,33 @@
+// User / Auth Types
+export interface User {
+  userId: number;
+  username: string;
+  fullName: string;
+  studentId?: string;
+  role: 'Mahasiswa' | 'Admin';
+}
+
+export interface LoginDto {
+  username: string;
+  password: string;
+}
+
+export interface RegisterDto {
+  username: string;
+  fullName: string;
+  studentId?: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  userId: number;
+  username: string;
+  fullName: string;
+  studentId?: string;
+  role: 'Mahasiswa' | 'Admin';
+}
+
 // Room Types
 export interface Room {
   id: number;
