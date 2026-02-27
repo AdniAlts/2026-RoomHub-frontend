@@ -10,6 +10,9 @@ import BookingDetail from './pages/BookingDetail'
 import RoomList from './pages/RoomList'
 import RoomForm from './pages/RoomForm'
 import RoomDetail from './pages/RoomDetail'
+import UserList from './pages/UserList'
+import UserForm from './pages/UserForm'
+import UserDetail from './pages/UserDetail'
 
 function AppContent() {
   const { isAuthenticated, user, logout } = useAuth();
@@ -36,6 +39,13 @@ function AppContent() {
                   Form Peminjaman
                 </Link>
               </li>
+              {user?.role === 'Admin' && (
+                <li className="nav-item">
+                  <Link to="/users" className="nav-link">
+                    Daftar Pengguna
+                  </Link>
+                </li>
+              )}
             </ul>
             <div className="nav-user">
               <span className="user-info">
@@ -80,6 +90,15 @@ function AppContent() {
           {/* Admin-Only Routes */}
           <Route path="/rooms/new" element={
             <ProtectedRoute requiredRole="Admin"><RoomForm /></ProtectedRoute>
+          } />
+          <Route path="/users" element={
+            <ProtectedRoute requiredRole="Admin"><UserList /></ProtectedRoute>
+          } />
+          <Route path="/users/new" element={
+            <ProtectedRoute requiredRole="Admin"><UserForm /></ProtectedRoute>
+          } />
+          <Route path="/users/:id" element={
+            <ProtectedRoute requiredRole="Admin"><UserDetail /></ProtectedRoute>
           } />
         </Routes>
       </main>

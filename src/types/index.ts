@@ -7,6 +7,28 @@ export interface User {
   role: 'Mahasiswa' | 'Admin';
 }
 
+// User CRUD Types
+export interface UserResponse {
+  id: number;
+  username: string;
+  fullName: string;
+  studentId?: string;
+  role: string;
+}
+
+export interface CreateUserDto {
+  username: string;
+  fullName: string;
+  studentId?: string;
+  password: string;
+}
+
+export interface UpdateUserDto {
+  fullName: string;
+  studentId?: string;
+  password?: string;
+}
+
 export interface LoginDto {
   username: string;
   password: string;

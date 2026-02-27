@@ -1,5 +1,33 @@
 import api from './api';
-import type { Room, Booking, CreateBookingDto, UpdateStatusDto, CreateRoomDto } from '../types';
+import type { Room, Booking, CreateBookingDto, UpdateStatusDto, CreateRoomDto, UserResponse, CreateUserDto, UpdateUserDto } from '../types';
+
+// User Services (Admin only)
+export const userService = {
+  getAllUsers: async () => {
+    const response = await api.get<UserResponse[]>('/Users');
+    return response.data;
+  },
+
+  getUserById: async (id: number) => {
+    const response = await api.get<UserResponse>(`/Users/${id}`);
+    return response.data;
+  },
+
+  createUser: async (data: CreateUserDto) => {
+    const response = await api.post<UserResponse>('/Users', data);
+    return response.data;
+  },
+
+  updateUser: async (id: number, data: UpdateUserDto) => {
+    const response = await api.put(`/Users/${id}`, data);
+    return response.data;
+  },
+
+  deleteUser: async (id: number) => {
+    const response = await api.delete(`/Users/${id}`);
+    return response.data;
+  },
+};
 
 // Room Services
 export const roomService = {
